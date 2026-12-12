@@ -1,0 +1,170 @@
+# =============================================
+# PLASTIC WASTE DETECTION PROJECT VALIDATOR
+# Verifies all paths/configs for Canva AI presentation
+# Run from: C:\Users\LOQ\Desktop\Claude code\plastic-yolo\
+# =============================================
+
+Write-Host "`n🔍 VALIDATING PLASTIC WASTE DETECTION PROJECT`n" -ForegroundColor Cyan
+
+# --- CONFIGURATION SECTION (UPDATE ONLY IF PATHS CHANGE) ---
+$ProjectRoot = "C:\Users\LOQ\Desktop\Claude code\plastic-yolo"
+$DataYamlPath = Join-Path $ProjectRoot "data\taco\data.yaml"
+$HypYamlPath = Join-Path $ProjectRoot "hyp.yaml"
+$ConvertScriptPath = Join-Path $ProjectRoot "convert_taco_to_yolo.py"
+$TrainImagesPath = Join-Path $ProjectRoot "data\
+$ValImagesPath = Join-Path $ProjectRoot "data\taco\images\val"
+$TrainLabelsPath = Join-Path $ProjectRoot "data\
+$ValLabelsPath = Join-Path $ProjectRoot "data\taco\labels\val"
+$RunsPath = Join-Path $ProjectRoot "runs"
+# ----------------------------------------------------------
+
+# Initialize results
+$AllPassed = $true
+$ValidationLog = @()
+
+function Log-Result {
+    param([string]$Message, [bool]$IsSuccess)
+    $Status = if($IsSuccess) { "✅ PASS" } else { "❌ FAIL" }
+    $Color = if($IsSuccess) { "Green" } else { "
+    Write-Host "$Status $Message" -ForegroundColor $Color
+    $ValidationLog += "$(Get-Date -Format HH:mm:
+}
+
+# 1. VERIFY CRITICAL FILES EXIST
+Write-Host "`n📂 CHECKING CORE FILES" -Foregroun
+    @("Conversion Script", $ConvertScriptPath),
+    @("Data Config (data.yaml)", $DataYamlPath),
+    @("Augmentation Config (hyp.yaml)", $HypYamlPath)
+) | ForEach-Object {
+    $name = $_[0]
+    $path = $_[1]
+    if(Test-Path $path) {
+        Log-Result "$name exists" $true
+    } else {
+        Log-Result "$name MISSING at `$path" $fa
+        $AllPassed = $false
+    }
+}
+
+# 2. VERIFY DATA.YAML CONTENT
+Write-Host "`n📋 VALIDATING DATA.YAML CONTENT" -
+if(Test-Path $DataYamlPath) {
+    try {
+        $dataYaml = Get-Content $DataYamlPath -Raw
+        $classCount = ($dataYaml -match "nc:\s*(OUND"
+        $classNames = ($dataYaml -match "names:\s*\[(.*?)\]") ? $matches[1] : "NOT FOUND"
+
+        if($classCount -eq "5") {
+            Log-Result "Class count = 5 (expecte
+        } else {
+            Log-Result "Class count = $classCoun
+            $AllPassed = $false
+        }
+
+        if($classNames -like "*bottle*container*
+            Log-Result "Contains all 5 plastic classes" $true
+        } else {
+            Log-Result "Missing expected classes in: $classNames" $false
+            $AllPassed = $false
+        }
+    } catch {
+        Log-Result "Error reading data.yaml: $_" $false
+        $AllPassed = $false
+    }
+} else {
+    Log-Result "data.yaml not found - skipping content check" $false
+    $AllPassed = $false
+}
+
+# 3. VERIFY HYP.YAML CONTENT
+Write-Host "`n⚙️ VALIDATING HYP.YAML CONTENT" -F
+if(Test-Path $HypYamlPath) {
+    try {
+        $hypYaml = Get-Content $HypYamlPath -Raw
+        $requiredKeys = @("mosaic", "mixup", "co, "hsv_h", "hsv_s", "hsv_v", "erasing")
+        $missingKeys = @()
+         foreach($key in $requiredKeys) {
+            if(-not ($hypYaml -match "$key:\s*[\d\.]+")) {
+                $missingKeys += $key
+            }
+        }
+
+        if($missingKeys.Count -eq 0) {
+            Log-Result "All required augmentation keys present" $true
+        } else {
+            Log-Result "Missing keys in hyp.yaml: $($missingKeys -join ', ')" $false
+            $AllPassed = $false
+        }
+    } catch {
+        Log-Result "Error reading hyp.yaml: $_" $false
+        $AllPassed = $false
+    }
+} else {
+    Log-Result "hyp.yaml not found - skipping content check" $false
+    $AllPassed = $false
+}
+
+# 4. VERIFY DIRECTORY STRUCTURE & COUNTS
+Write-Host "`n📁 VALIDATING DIRECTORY STRUCTURE"
+$dirChecks = @(
+    @("Training Images", $TrainImagesPath, "jpg"
+    @("Validation Images", $ValImagesPath, "jpg"),
+    @("Training Labels", $TrainLabelsPath, "txt"
+    @("Validation Labels", $ValLabelsPath, "txt")
+)
+
+foreach($check in $dirChecks) {
+    $name = $check[0]
+    $path = $check[1]
+    $ext = $check[2]
+
+    if(Test-Path $path) {
+        $count = (Get-ChildItem -Path $path -FilObject).Count
+        Log-Result "$name: $count files`n" $true
+        # Warn if suspiciously low (but don't fabset)
+        if($count -lt 10 -and $name -like "*Images*") {
+            Write-Host "   ⚠️  LOW COUNT WARNING -ForegroundColor Yellow
+        }
+    } else {
+        Log-Result "$name directory MISSING at `$path" $false
+        $AllPassed = $false
+    }
+}
+
+# 5. VERIFY RUNS DIRECTORY EXISTS (for training
+Write-Host "`n🏃 VALIDATING RUNS DIRECTORY" -ForegroundColor Yellow
+if(Test-Path $RunsPath) {
+    $runCount = (Get-ChildItem -Path $RunsPath -Detect | Measure-Object).Count
+    Log-Result "Runs directory exists with $runC
+} else {
+    Log-Result "Runs directory NOT FOUND (expect
+    # Don't fail this - they might not have trained yet
+    Write-Host "   ℹ️  INFO: Run training first ForegroundColor DarkGray
+}
+
+# --- FINAL REPORT ---
+Write-Host "`n📊 VALIDATION SUMMARY" -Foreground
+if($AllPassed) {
+    Write-Host "✅ ALL CRITICAL CHECKS PASSED" -
+    Write-Host "Your project is ready for Canva AI upload!" -ForegroundColor Green
+    Write-Host "`n📝 NEXT STEPS:`n" -ForegroundC
+    Write-Host "1. Upload Plastic_Waste_Presentation.md to Canva AI`n"
+    Write-Host "2. Replace [Your Name] and [Curr
+    Write-Host "3. Insert actual screenshots where noted (use paths from this validation)`n"
+    Write-Host "4. Run augmented training commansults`n"
+} else {
+    Write-Host "❌ SOME CHECKS FAILED - FIX ISSUoundColor Red
+    Write-Host "`n🔧 RECOMMENDED ACTIONS:`n" -ForegroundColor Yellow
+    Write-Host "1. Check missing paths above`n"
+    Write-Host "2. Verify you're running this from plastic-yolo directory`n"
+    Write-Host "3. Run conversion script if data
+    Write-Host "   python convert_taco_to_yolo.py`n"
+    Write-Host "4. Re-run this validator after f
+}
+
+# Save detailed log
+$logPath = Join-Path $ProjectRoot "Validation_Lod_HHmmss').txt"
+$ValidationLog | Out-File -FilePath $logPath -Encoding UTF8
+Write-Host "`n📄 Detailed log saved to: $logPath
+
+# Return exit code for automationif($AllPassed)

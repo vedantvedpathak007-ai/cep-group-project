@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humanity Badge - Live Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .demo-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .step {
+            margin-bottom: 30px;
+        }
+
+        .step h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .challenge-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin: 15px 0;
+        }
+
+        #typing-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        #typing-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        #mouse-area {
+            width: 100%;
+            height: 200px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            color: #667eea;
+            cursor: crosshair;
+            background: #f8f9fa;
+            transition: all 0.3s;
+        }
+
+        #mouse-area:hover {
+            background: #e9ecef;
+            border-color: #764ba2;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s, background 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .progress-fill.bot {
+            background: linear-gradient(90deg, #f85032 0%, #e73827 100%);
+        }
+
+        .progress-fill.human {
+            background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            text-align: center;
+            display: none;
+        }
+
+        #result.human {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        #result.bot {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .analyzing {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .instructions {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .instructions strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Humanity Badge</h1>
+            <p>AI Bot Detection Through Behavioral Biometrics</p>
+        </div>
+
+        <div class="demo-card">
+            <div class="instructions">
+                <strong>📋 Instructions:</strong> Type the phrase below and move your mouse naturally. The system will analyze your behavior in real-time!
+            </div>
+
+            <div class="step">
+                <h2>Step 1: Type This Phrase</h2>
+                <div class="challenge-text">"I am a real human being"</div>
+                <input
+                    type="text"
+                    id="typing-input"
+                    placeholder="Start typing here..."
+                    autocomplete="off"
+                />
+            </div>
+
+            <div class="step">
+                <h2>Step 2: Move Your Mouse Here</h2>
+                <div id="mouse-area">
+                    🖱️ Move your mouse naturally inside this box
+                </div>
+            </div>
+
+            <div class="step">
+                <h2>Humanity Score</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress">0%</div>
+                </div>
+            </div>
+
+            <div class="analyzing" id="analyzing">
+                <div class="spinner"></div>
+                <p>⏳ Analyzing behavioral patterns...</p>
+            </div>
+
+            <div id="result"></div>
+
+            <div class="stats" id="stats" style="display: none;">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-typing-speed">0</div>
+                    <div class="stat-label">Keys/Second</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-mouse-speed">0</div>
+                    <div class="stat-label">Mouse Speed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-rhythm">0</div>
+                    <div class="stat-label">Rhythm Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-final">0%</div>
+                    <div class="stat-label">Final Score</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="demo.js"></script>
+</body>
+</html>

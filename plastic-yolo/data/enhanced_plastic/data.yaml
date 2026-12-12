@@ -1,0 +1,15 @@
+names:
+- Plastic bottle
+- Plastic bag
+- Plastic wrapper
+- Plastic container
+- Other plastic
+- Plastic cap
+- Plastic film
+- Plastic straw
+- Plastic cup
+- Plastic lid
+- Plastic packaging
+nc: 11
+train: C:\Users\LOQ\Desktop\cep group project\plastic-yolo\data\enhanced_plastic\images\train_combined
+val: C:\Users\LOQ\Desktop\cep group project\plastic-yolo\data\enhanced_plastic\images\val_combined

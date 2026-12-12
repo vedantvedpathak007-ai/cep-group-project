@@ -1,0 +1,11 @@
+path: C:/Users/LOQ/Desktop/cep group project/plastic-yolo/data/enhanced_plastic
+train: images/train_combined
+val: images/val_combined
+nc: 6
+names:
+  0: plastic
+  1: paper
+  2: glass
+  3: metal
+  4: cardboard
+  5: trash

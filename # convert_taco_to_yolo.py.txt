@@ -1,0 +1,152 @@
+# convert_taco_to_yolo.py
+"""
+Convert the TACO dataset (COCO format) to YOLO format while keeping only
+plastic‑relevant classes.
+
+Assumptions (adjust the variables in the "USER SETTINGS" section if needed):
+* TACO was downloaded/unzipped into a folder named TACO-master/
+* Inside TACO-master/data/ we have:
+ images/          ← raw .jpg/.png files annotations/     ← train.json, val.json, test.json (COCO)
+* Output will be written to:
+      data/taco/images/train/
+      data/taco/images/val/
+      data/taco/labels/train/
+      data/taco/labels/val/
+"""
+
+import json
+import os
+import shutil
+from pathlib import Path
+
+# ==================== USER SETTINGS ====================
+# ----------------------------------------------------------------------
+# 1️⃣ Where TACO lives after you unzipped it
+COCO_ROOT = Path("TACO-master/data")          # <-- change if you renamed the folder
+
+# 2️⃣ Where you want the YOLO‑ready data to go
+OUTPUT_ROOT = Path("data/taco")               # <-- matches the folders we made earlier
+
+# 3️⃣ List the plastic classes you want to keep.
+#    The order here determines the YOLO class IDs (0‑based).
+#    Use the *exact* category names as they appear in TACO's COCO JSON.
+PLASTIC_CLASSES = [
+    "Plastic bottle",
+    "Plastic bag",
+    "Plastic wrapper",
+    "Plastic container",
+    "Other plastic"
+]
+# ----------------------------------------------------------------------
+# If you discover more/less names later, just edit this list and re‑run the script.
+# =======================================================
+
+
+def build_id_mapping(coco_json_path: Path) -> dict[int, int]:
+    """
+    Reads the COCO JSON and builds a map:
+        original COCO category_id  -->  new YOLO class_id (0..N-1)
+    Categories NOT in PLASTIC_CLASSES are mapped to -1 (meaning “ignore”).
+    """
+    with open(coco_json_path, "r", encoding="utf-8") as f:
+        coco = json.load(f)
+
+    mapping = {}
+    for cat in coco["categories"]:
+        if cat["name"] in PLASTIC_CLASSES:
+            # give it the next sequential YOLO ID
+            mapping[cat["id"]] = PLASTIC_CLASSES.index(cat["name"])
+        else:
+            mapping[cat["id"]] = -1          # discard this class
+    return mapping
+
+
+def coco_bbox_to_yolo(bbox, img_w, img_h):
+    """
+    COCO bbox = [x_min, y_min, width, height] (absolute pixels)
+    YOLO bbox = <class_id> <x_center> <y_center> <width> <height>
+                all values normalized to [0,1] relative to image size.
+    """
+    x, y, w, h = bbox
+    x_center = (x + w / 2) / img_w
+    y_center = (y + h / 2) / img_h
+    norm_w   = w / img_w
+    norm_h   = h / img_h
+    return f"{x_center:.6f} {y_center:.6f} {norm_w:.6f} {norm_h:.6f}"
+
+
+def process_split(split_name: str, id_map: dict[int, int]):
+    """
+    Handles one COCO split (train/val/test).
+    Copies images and writes YOLO label files.
+    """
+    anno_path = COCO_ROOT / "annotations" / f"{split_name}.json"
+    if not anno_path.is_file():
+        print(f"⚠️  {anno_path} not found – skipping {split_name}")
+        return
+
+    with open(anno_path, "r", encoding="utf-8") as f:
+        coco = json.load(f)
+
+    # Build a quick lookup: image_id -> (file_name, width, height)
+    img_lookup = {
+        im["id"]: (im["file_name"], im["width"], im["height"])
+        for im in coco["images"]
+    }
+
+    # Prepare output directories
+    img_out_dir = OUTPUT_ROOT / "images" / split_name
+    lbl_out_dir = OUTPUT_ROOT / "labels" / split_name
+    img_out_dir.mkdir(parents=True, exist_ok=True)
+    lbl_out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Iterate through every annotation
+    for anno in coco["annotations"]:
+        orig_cid = anno["category_id"]
+        new_cid = id_map.get(orig_cid, -2)   # -2 = should never happen
+        if new_cid == -1: # class we deliberately ignore
+            continue
+
+        img_id = anno["image_id"]
+        file_name, img_w, img_h = img_lookup[img_id]
+
+        # Convert bbox to YOLO string
+        yolo_str = coco_bbox_to_yolo(anno["bbox"], img_w, img_h)
+
+        # ----- copy image (only once per image) -----
+        src_img = COCO_ROOT / "images" / file_name
+        dst_img = img_out_dir / file_name
+        if not dst_img.exists():
+            shutil.copy2(src_img, dst_img)
+
+        # ----- write/append label file -----
+        label_path = lbl_out_dir / (Path(file_name).stem + ".txt")
+        with open(label_path, "a", encoding="utf-8") as lf:
+            lf.write(f"{new_cid} {yolo_str}\n")
+
+    # Summary for this split
+    img_count = len([p for p in img_out_dir.iterdir() if p.suffix.lower() in [".jpg", ".jpeg", ".png"]])
+    print(f"✅  {split_name.upper()}: {img_count} images processed")
+
+
+def main():
+    # Build mapping from the *training* JSON (you could also use val/test – they share the same categories)
+    id_mapping = build_id_mapping(COCO_ROOT / "annotations" / "train.json")
+    print("🔎 Category ID mapping (COCO → YOLO):")
+    for cocoid, yoid in id_mapping.items():
+        if yoid >= 0:
+            name = PLASTIC_CLASSES[yoid]
+            print(f"   COCO {cocoid:>3} → YOLO {yoid} ({name})")
+
+    # Process the splits you have (TACO provides train/val/test)
+    for split in ["train", "val"]:   # add "test" if you have test.json and want it process_split(split, id_mapping)
+
+    print("\n🎉 Conversion complete! Your YOLO‑ready data lives under:")
+    print(f"   {OUTPUT_ROOT.resolve()}")
+    print("\nNext steps:")
+    print("  1️⃣ Create a data.yaml file (see instructions below).")
+    print("  2️⃣ Run `yolo train` (or your preferred trainer).")
+
+
+if __name__ == "__main__":
+    main()

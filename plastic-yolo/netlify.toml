@@ -1,0 +1,9 @@
+# Netlify Configuration for Humanity Badge Demo
+[build]
+  publish = "demo-website"
+  command = "echo 'No build needed - static HTML'"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

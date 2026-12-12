@@ -1,0 +1,236 @@
+We tested how well the model handles difficult conditions.
+Under different lighting (dawn, daylight, dusk, artificial), accuracy stayed above 88%. In cluttered environments with lots
+of background objects, performance dropped only slightly by
+2-4%.
+When objects were partially hidden (up to 30% occlusion),
+the model still maintained 82% accuracy. We also tested
+detection at various distances and found the system works
+reliably up to about 15 meters with a standard camera.
+V. DISCUSSION
+A. What Worked Well
+Several aspects of our approach proved particularly effective. Transfer learning was crucial - it improved final
+accuracy by about 8% compared to training from scratch. The
+FPN architecture made a big difference for detecting plastic
+items of different sizes, especially small fragments that would
+otherwise be missed.
+Data augmentation also played an important role in preventing overfitting. Without augmentation, the model tended
+to memorize training examples rather than learning general
+features. With augmentation, validation performance improved
+significantly.
+B. Challenges and Limitations
+Despite the good results, we encountered several challenges.
+One issue is class imbalance in our dataset - we had fewer
+examples of PVC and PS compared to PET and HDPE. This
+probably explains why classification accuracy is lower for
+these types.
+Transparent and translucent plastics are particularly tricky
+because they can look quite similar depending on lighting
+and background. The model sometimes confuses these cases.
+Marine environments with water reflections and sun glare also
+caused problems, reducing accuracy by 6-9% compared to
+land-based images.
+Old, weathered plastic that has been exposed to sunlight
+and salt water for a long time can change color and texture
+significantly. These degraded items are harder to classify
+accurately because they don’t look like the typical examples
+the model was trained on.
+C. Practical Applications
+This system could be useful in several real-world scenarios.
+Recycling facilities could use it to automatically sort incoming
+plastic waste, reducing the need for manual sorting. Beach
+cleanup organizations could mount the system on drones to
+survey large coastal areas and identify pollution hotspots.
+Municipal waste management could benefit too. Cameras
+on garbage trucks could analyze what’s being collected and
+provide data on recycling rates. Conservation groups might
+use it on autonomous boats to detect and map plastic pollution
+in the ocean.
+There’s also potential for public engagement. A mobile
+app version could let citizens photograph plastic waste and
+contribute to crowdsourced pollution maps. This could raise
+awareness while gathering useful data.
+VI. FUTURE WORK
+There are several directions we’d like to explore in future
+work. On the technical side, we want to try attention mechanisms which might help the model focus on relevant features
+better. We’re also interested in testing lighter architectures like
+MobileNet that could run efficiently on smartphones.
+Expanding the dataset is a priority. More images, especially
+of rare plastic types and degraded items, would help improve
+classification accuracy. We’d like to include more geographic
+and seasonal variation too.
+For deployment, we’re working on integrating the system
+with robotic arms for physical sorting. A cloud-based version
+could enable distributed monitoring across multiple locations
+with a centralized dashboard.
+Finally, we’d like to extend the system beyond plastic
+to detect other waste types like glass, metal, and organic
+waste. This would make it more versatile for general waste
+management applications.
+VII. CONCLUSION
+We presented an automated system for detecting and classifying plastic waste using deep learning. Our approach combines ResNet-50, Feature Pyramid Networks, and transfer
+learning to achieve 94.2% detection accuracy and 89.7%
+classification accuracy across six plastic types. The system
+runs at 25 frames per second, making it suitable for real-time
+applications.
+Testing shows that the model is robust to different lighting
+conditions, backgrounds, and partial occlusions. It can be
+deployed on both high-performance GPUs and embedded
+platforms, depending on application requirements.
+While there are still challenges to address - particularly
+with transparent plastics, class imbalance, and weathered items
+- the results demonstrate that computer vision can play a
+valuable role in tackling plastic pollution. As the technology
+continues to improve and datasets grow larger, automated
+detection systems like this could become an important tool
+for environmental monitoring and waste management.
+The plastic waste problem isn’t going to be solved by
+technology alone. It requires changes in policy, manufacturing,
+and consumer behavior. But automated detection and sorting
+systems can help make recycling more efficient and provide
+better data for tracking pollution. We hope this work contributes to those broader efforts.
+REFERENCES
+[1] R. Geyer, J. R. Jambeck, and K. L. Law, “Production, use, and fate of
+all plastics ever made,” Science Advances, vol. 3, no. 7, 2017.
+[2] M. Bircanoglu et al., “RecycleNet: Intelligent waste sorting using deep ˘
+neural networks,” in Proc. INISTA, 2018, pp. 1-7.
+[3] C. Ruiz et al., “Waste classification using convolutional neural network,”
+in Proc. IEEE Humanoid, Nanotechnology, Information Technology
+Conf., 2018.
+[4] S. S. Sreelakshmi and V. Menon, “Real-time waste segregation using
+deep learning,” in Proc. ICCMC, 2020, pp. 1-4.
+[5] O. Adedeji and Z. Wang, “Intelligent waste classification system using
+deep learning,” Procedia Manufacturing, vol. 35, pp. 607-612, 2019.
+[6] K. L. Martin et al., “Beach litter detection using deep learning,” Marine
+Pollution Bulletin, vol. 155, 2020.
+[7] N. Gonc¸alves et al., “Marine debris detection using UAV and deep
+learning,” Remote Sensing, vol. 12, no. 21, 2020.
+
+
+A. Evaluation Metrics
+We evaluated our model using standard metrics including
+precision, recall, F1-score, and mean average precision (mAP).
+We also measured inference time to verify that the system
+could run in real-time.
+B. Detection Performance
+Table I compares our model against several baseline architectures. As you can see, our approach outperforms VGG-16,
+standard ResNet-50, and EfficientNet-B3 across all metrics.
+TABLE I
+COMPARISON OF DETECTION PERFORMANCE
+Model Precision Recall F1 mAP
+VGG-16 0.847 0.823 0.835 0.816
+ResNet-50 0.921 0.908 0.914 0.898
+EfficientNet-B3 0.934 0.917 0.925 0.911
+Our Model 0.952 0.933 0.942 0.927
+The improvement over baseline ResNet-50 shows that our
+modifications (FPN and multi-task learning) are effective. The
+model achieves 94.2% overall accuracy, which is pretty good
+considering the challenging nature of real-world plastic waste
+detection.
+C. Classification Results
+Table II shows how well the model classifies different types
+of plastic. Performance varies somewhat across categories,
+with PET and PP being the easiest to identify and PVC and
+PS being more challenging.
+TABLE II
+CLASSIFICATION PERFORMANCE BY PLASTIC TYPE
+Type Precision Recall F1-Score
+PET 0.912 0.897 0.904
+HDPE 0.889 0.876 0.882
+PVC 0.854 0.867 0.860
+LDPE 0.878 0.891 0.884
+PP 0.923 0.909 0.916
+PS 0.867 0.843 0.855
+Average 0.887 0.881 0.884
+PET bottles and PP containers tend to have distinctive
+shapes and colors that make them easier to recognize. PVC
+and PS items are more varied in appearance, which probably
+explains the lower accuracy for these categories.
+D. Speed and Efficiency
+We tested the model on different hardware platforms to see
+how fast it runs. Table III shows the results.
+On high-end GPUs like the RTX 3090, the system easily
+exceeds real-time performance. Even on embedded platforms
+like the Jetson Xavier NX, we get acceptable frame rates
+for many applications. This shows that the model is efficient
+enough for practical deployment.
+TABLE III
+INFERENCE SPEED ON DIFFERENT PLATFORMS
+Hardware Resolution FPS
+NVIDIA RTX 3090 1920×1080 62.3
+NVIDIA RTX 2060 1920×1080 31.7
+Jetson Xavier NX 1280×720 12.4
+Jetson Nano 640×480 4.8
+E. Robustness Testing
+
+
+
+
+
+
+
+However, most existing work focuses on general waste
+classification rather than specifically targeting plastic waste.
+Some studies have looked at beach litter [6] and marine debris
+[7], but there’s still a gap when it comes to comprehensive
+plastic waste detection systems that can work across different
+environments.
+III. METHODOLOGY
+A. System Overview
+Our system consists of four main parts. First, the data
+acquisition module captures images from cameras, drones, or
+mobile devices. Second, a preprocessing pipeline normalizes
+the images and prepares them for the model. Third, the
+detection engine identifies plastic waste and classifies it by
+type. Finally, the post-processing module generates bounding
+boxes, labels, and statistics.
+B. Dataset
+We collected 10,247 images from multiple sources to
+create a diverse dataset. About 4,500 images came from
+beach cleanup operations, 3,200 from urban waste sites, 2,100
+from recycling facilities, and the remaining 447 from public
+datasets. This variety helps ensure our model can generalize
+to different environments.
+Each image was manually annotated using the LabelImg
+tool. We drew bounding boxes around plastic items and labeled
+them according to their polymer type: PET, HDPE, PVC,
+LDPE, PP, or PS. These categories are based on standard resin
+identification codes used in recycling.
+To make our model more robust, we applied several data
+augmentation techniques during training. We randomly rotated
+images by up to 15 degrees, flipped them horizontally and
+vertically, and adjusted brightness and contrast. We also added
+random cropping and a bit of Gaussian noise to simulate
+different camera conditions.
+C. Model Architecture
+After experimenting with several architectures, we settled
+on a modified ResNet-50 as our backbone network. ResNet50 offers a good balance between accuracy and speed, plus the
+residual connections help avoid the vanishing gradient problem
+that can occur in deep networks.
+We added a Feature Pyramid Network (FPN) on top of
+ResNet to handle objects at different scales. This is important
+because plastic waste can range from small bottle caps to large
+containers. The FPN processes features at multiple resolutions,
+which improves detection of both tiny and large objects.
+For classification, we added a separate branch with fully
+connected layers that takes the extracted features and predicts
+which type of plastic it is. This multi-task approach - detecting
+and classifying simultaneously - helps the model learn better
+representations.
+D. Training Process
+We used a combined loss function that includes three
+components: detection loss, classification loss, and bounding
+box regression loss. The detection loss uses binary crossentropy to determine if plastic is present. The classification
+loss uses categorical cross-entropy to predict the plastic type.
+The regression loss uses smooth L1 to refine the bounding box
+coordinates.
+For optimization, we used the Adam optimizer with an
+initial learning rate of 0.001. We trained for up to 100 epochs
+but included early stopping to prevent overfitting. The batch
+size was set to 16 images.
+Since we had limited training data compared to what
+deep networks typically need, we used transfer learning. We
+started with ResNet-50 weights pre-trained on ImageNet and
+fine-tuned them for our task. We gradually unfroze layers
+during training - first training just the classification head, then
+unfreezing deeper layers as training progressed.
+IV. RESULTS

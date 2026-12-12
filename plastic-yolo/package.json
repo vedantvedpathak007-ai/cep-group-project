@@ -1,0 +1,18 @@
+{
+  "name": "humanity-badge",
+  "version": "1.0.0",
+  "description": "Chrome extension to detect AI bots using keystroke & mouse dynamics",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "chrome-extension",
+    "bot-detection",
+    "behavioral-biometrics",
+    "keystroke-dynamics",
+    "cybersecurity"
+  ],
+  "author": "VIT Team - Pushkar, Parth, Vedant S, Vedant V",
+  "license": "MIT"
+}

@@ -1,0 +1,5 @@
+train: C:/Users/LOQ/Desktop/plastic-yolo/data/taco/images/train
+val: C:/Users/LOQ/Desktop/plastic-yolo/data/taco/images/train
+
+nc: 5
+names: ['Plastic bottle', 'Plastic bag', 'Plastic wrapper', 'Plastic container', 'Other plastic']

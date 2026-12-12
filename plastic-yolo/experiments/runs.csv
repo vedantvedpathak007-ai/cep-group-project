@@ -1,0 +1,2 @@
+experiment_id,date,model,dataset,epochs,batch_size,img_size,mAP50,mAP50-95,precision,recall,notes
+baseline_001,2026-08-31,yolov8n,dataset_v1,100,16,640,,,,,Initial baseline training

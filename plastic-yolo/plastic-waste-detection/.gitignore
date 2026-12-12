@@ -1,0 +1,36 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# IDEs
+.idea/
+.vscode/
+
+# Dataset files (DO NOT COMMIT IMAGES)
+data/raw/
+data/processed/
+data/external/**/*.zip
+
+# Model weights
+*.pt
+*.onnx
+*.engine
+models/checkpoints/
+models/final/
+runs/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
