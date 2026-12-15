@@ -57,3 +57,8 @@ The trained model (`models/best.pt`) is large and should not be committed to the
 ## Contributing
 
 Feel free to open issues or submit pull requests. Follow the code of conduct and keep public information minimal.
+
+## Quick Links
+
+- 🌐 **Portfolio:** [vedant-portfolio2006.vercel.app](https://vedant-portfolio2006.vercel.app)
+- 📄 **Resume:** [View / Download Resume (PDF)](https://github.com/vedantvedpathak007-ai/vedantvedpathak007-ai/blob/main/Resume.pdf)
