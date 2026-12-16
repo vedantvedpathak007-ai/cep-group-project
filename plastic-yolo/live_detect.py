@@ -1,4 +1,5 @@
-\"\"\"Live Plastic Detection using YOLOv8 and Webcam
+"""
+Live Plastic Detection using YOLOv8 and Webcam
 This script performs real-time plastic waste detection using a webcam feed.
 \"\"\"
 from ultralytics import YOLO
@@ -22,7 +23,7 @@ def draw_grid(frame, cols=8, rows=6):
 # ========== CONFIGURATION ==========
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(SCRIPT_DIR)
-MODEL_PATH = \"C:/Users/LOQ/Desktop/cep group project/plastic-yolo/runs/detect/train-9/weights/best.pt\"
+MODEL_PATH = \"C:/Users/LOQ/Desktop/cep group project/runs/detect/plastic-yolo/runs/detect/train-enhanced/weights/best.pt\"
 DATA_YAML_PATH = os.path.join(PROJECT_ROOT, 'data', 'taco', 'data.yaml')
 
 # Confidence threshold for plastic detection (higher to reduce false positives)
@@ -165,8 +166,8 @@ def main(args):
             frame_count = 0
             start_time = end_time
         else:
-            fps = getattr(main, 'last_fps', 0.0)
-        main.last_fps = fps
+            fps = getattr(globals(), 'last_fps', 0.0)
+        globals()['last_fps'] = fps
 
         cv2.putText(annotated_frame, f'FPS: {fps:.1f}',
                     (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
