@@ -1,7 +1,7 @@
 """
 Live Plastic Detection using YOLOv8 and Webcam
 This script performs real-time plastic waste detection using a webcam feed.
-\"\"\"
+"""
 from ultralytics import YOLO
 import cv2
 import os
@@ -20,10 +20,9 @@ def draw_grid(frame, cols=8, rows=6):
     return frame
 
 # ========== CONFIGURATION ==========
-# ========== CONFIGURATION ==========
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(SCRIPT_DIR)
-MODEL_PATH = \"C:/Users/LOQ/Desktop/cep group project/runs/detect/plastic-yolo/runs/detect/train-enhanced/weights/best.pt\"
+MODEL_PATH = "C:/Users/LOQ/Desktop/cep group project/runs/detect/plastic-yolo/runs/detect/train-enhanced/weights/best.pt"
 DATA_YAML_PATH = os.path.join(PROJECT_ROOT, 'data', 'taco', 'data.yaml')
 
 # Confidence threshold for plastic detection (higher to reduce false positives)
@@ -45,7 +44,7 @@ def parse_args():
     return parser.parse_args()
 
 def is_valid_detection(box, frame_shape):
-    \"\"\"Return True if a bounding box is likely a real plastic object.\"\"\"\"
+    """Return True if a bounding box is likely a real plastic object."""
     x1, y1, x2, y2 = box
     width = max(0, x2 - x1)
     height = max(0, y2 - y1)
@@ -73,7 +72,7 @@ def is_valid_detection(box, frame_shape):
 def main(args):
     # Check for custom trained model
     if os.path.exists(MODEL_PATH):
-        print(f\"Loading custom trained model from: {MODEL_PATH}\")
+        print(f"Loading custom trained model from: {MODEL_PATH}")
         model = YOLO(MODEL_PATH)
         # Load class names from data.yaml if available
         if os.path.exists(DATA_YAML_PATH):
@@ -82,25 +81,25 @@ def main(args):
             class_names = data.get('names', [])
             if class_names:
                 model.model.names = class_names
-                print(f\"Loaded {len(class_names)} class names from data.yaml\")
+                print(f"Loaded {len(class_names)} class names from data.yaml")
     else:
-        print(f\"Custom model not found at {MODEL_PATH}\")
-        print(\"Using pre-trained YOLOv8n model (general object detection\")
+        print(f"Custom model not found at {MODEL_PATH}")
+        print("Using pre-trained YOLOv8n model (general object detection)")
         model = YOLO('yolov8n.pt')  # will download if missing
 
     # Determine plastic class set
     PLASTIC_CLASS_SET = set(getattr(model, 'names', []))
 
     # Initialize webcam
-    print(\"Initializing source...\")
+    print("Initializing source...")
     if args.source.isdigit():
         cap = cv2.VideoCapture(int(args.source))
     else:
         cap = cv2.VideoCapture(args.source)
 
     if not cap.isOpened():
-        print(\"Error: Could not open webcam\")
-        print(\"Try changing the camera index (0, 1, 2, ...) in cv2.VideoCapture()\")
+        print("Error: Could not open webcam")
+        print("Try changing the camera index (0, 1, 2, ...) in cv2.VideoCapture()")
         return
 
     # Set camera properties for better performance
@@ -108,8 +107,8 @@ def main(args):
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
     cap.set(cv2.CAP_PROP_FPS, 30)
 
-    print(\"Starting live detection...\")
-    print(\"Press 'q' to quit, 's' to save current frame\")
+    print("Starting live detection...")
+    print("Press 'q' to quit, 's' to save current frame")
 
     frame_count = 0
     start_time = time.time()
@@ -117,7 +116,7 @@ def main(args):
     while True:
         ret, frame = cap.read()
         if not ret:
-            print(\"Error: Failed to capture frame\")
+            print("Error: Failed to capture frame")
             break
 
         # Run YOLO detection
@@ -137,7 +136,7 @@ def main(args):
             cls_id = int(raw_classes[i])
             cls_name = model.names[cls_id] if hasattr(model, 'names') else ''
             conf = raw_confidences[i]
-            print(f\"Detected {cls_name} (conf {conf:.2f}) – box {raw_boxes[i]}\")
+            print(f"Detected {cls_name} (conf {conf:.2f}) – box {raw_boxes[i]}")
             if cls_name in PLASTIC_CLASS_SET:
                 # Validate size/aspect
                 x1, y1, x2, y2 = map(int, raw_boxes[i])
@@ -152,8 +151,8 @@ def main(args):
 
         for box, cls_id, conf in zip(valid_boxes, valid_classes, valid_confidences):
             x1, y1, x2, y2 = map(int, box)
-            label = f\"{model.names[cls_id]} {conf:.2f}\"
-            print(f\"Detected {model.names[cls_id]} (conf {conf:.2f}) – box {box}\")
+            label = f"{model.names[cls_id]} {conf:.2f}"
+            print(f"Detected {model.names[cls_id]} (conf {conf:.2f}) – box {box}")
             cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
             cv2.putText(annotated_frame, label, (x1, y1 - 5),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 1)
@@ -173,7 +172,7 @@ def main(args):
                     (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
         # Model info
-        model_type = \"Custom (TACO)\" if os.path.exists(MODEL_PATH) else \"YOLOv8n (General)\"
+        model_type = "Custom (TACO)" if os.path.exists(MODEL_PATH) else "YOLOv8n (General)"
         cv2.putText(annotated_frame, f'Model: {model_type}',
                     (10, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 0), 2)
 
@@ -182,18 +181,18 @@ def main(args):
         # Key handling
         key = cv2.waitKey(1) & 0xFF
         if key == ord('q'):
-            print(\"Quitting...\")
+            print("Quitting...")
             break
         elif key == ord('s'):
-            save_path = f\"detection_frame_{int(time.time())}.jpg\"
+            save_path = f"detection_frame_{int(time.time())}.jpg"
             cv2.imwrite(save_path, annotated_frame)
-            print(f\"Frame saved as {save_path}\")
+            print(f"Frame saved as {save_path}")
 
     # Cleanup
     cap.release()
     cv2.destroyAllWindows()
-    print(\"Webcam released and windows closed.\")
+    print("Webcam released and windows closed.")
 
-if __name__ == \"__main__\":
+if __name__ == "__main__":
     args = parse_args()
     main(args)
