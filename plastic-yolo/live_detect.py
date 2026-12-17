@@ -102,10 +102,10 @@ def main(args):
         print("Try changing the camera index (0, 1, 2, ...) in cv2.VideoCapture()")
         return
 
-    # Set camera properties for better performance
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-    cap.set(cv2.CAP_PROP_FPS, 30)
+    # Commented out camera property settings to avoid capture failures
+# cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+# cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+# cap.set(cv2.CAP_PROP_FPS, 30)
 
     print("Starting live detection...")
     print("Press 'q' to quit, 's' to save current frame")
