@@ -1,0 +1,5 @@
+track_thresh:0.5 # detection confidence threshold for tracking
+track_buffer:30 # number of frames to keep a track alive without detections
+match_thresh:0.8 # IoU threshold for matching tracks to detections
+new_track_thresh:0.4 # confidence required to create a new track
+max_low_score:0.4 # max score for a low‑score detection to be considered
