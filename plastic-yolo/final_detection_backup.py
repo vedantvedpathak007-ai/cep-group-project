@@ -202,7 +202,7 @@ def main():
             (cv2.CAP_DSHOW, "DirectShow"),
             (cv2.CAP_MSMF, "Media Foundation"),
             (cv2.CAP_ANY, "Any Available")
-        ]
+]
 
         for backend_id, name in backends:
             print(f"Trying {name}...", end=" ")
